@@ -113,7 +113,7 @@ ShellRoot {
       readonly property bool isPrimary: modelData.name === primaryScreen
 
       screen: modelData
-      implicitHeight: isPrimary && barVisible ? 168 : 0
+      implicitHeight: isPrimary && barVisible ? 248 : 0
       exclusiveZone: isPrimary && barVisible ? 28 : 0
       anchors { top: true; left: true; right: true }
       exclusionMode: ExclusionMode.Ignore
@@ -124,7 +124,7 @@ ShellRoot {
       Item {
         id: inputMask
         anchors { top: parent.top; left: parent.left; right: parent.right }
-        height: (barItem.titleExpanded || overlayPinned) ? 168 : 28
+        height: (barItem.titleExpanded || overlayPinned) ? 248 : 28
       }
 
 
@@ -147,18 +147,16 @@ ShellRoot {
       Rectangle {
         visible: isPrimary && barVisible && (barItem.titleExpanded || overlayPinned)
         anchors { top: parent.top; topMargin: 28; left: parent.left; right: parent.right }
-        height: 140
+        height: 220
         color: "#050812"
+        onVisibleChanged: if (visible) Hyprland.refreshToplevels()
 
-        // Keep panel open while hovered, close when mouse leaves
-        MouseArea {
-          anchors.fill: parent
-          hoverEnabled: true
-          acceptedButtons: Qt.NoButton
-          onEntered: barItem.overlayHovered = true
-          onExited: {
-            barItem.overlayHovered = false
-            barItem.titleExpanded = false
+        // Keep panel open while hovered, close when mouse leaves.
+        // HoverHandler stays hovered over child MouseAreas, unlike a sibling MouseArea.
+        HoverHandler {
+          onHoveredChanged: {
+            barItem.overlayHovered = hovered
+            if (!hovered) barItem.titleExpanded = false
           }
         }
         Rectangle {
@@ -167,174 +165,19 @@ ShellRoot {
           color: "#00a8f8"
         }
 
-        // ── Top section: window info + MPRIS ─────────────────────────────
-        // Window info - centered when no MPRIS, otherwise right-aligned
-        Row {
-          visible: barItem.activeWindowTitle !== ""
+        Overview {
+          wsIcons: barItem.wsIcons
+          wsFont: barItem.wsFont
           anchors {
-            horizontalCenter: barItem.mprisPlayer !== null ? undefined : parent.horizontalCenter
-            right: barItem.mprisPlayer !== null ? parent.horizontalCenter : undefined
-            rightMargin: barItem.mprisPlayer !== null ? 20 : 0
-            top: parent.top; topMargin: 12
-          }
-          spacing: 16
-
-          Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: barItem.activeWindowTitle
-            color: "#d0e4f8"
-            font.family: "sans-serif"
-            font.pixelSize: 14
-            width: Math.min(implicitWidth, 500)
-            elide: Text.ElideRight
-          }
-
-          Rectangle {
-            width: 56; height: 56
-            color: "transparent"
-            radius: 6
-
-            Text {
-              anchors.centerIn: parent
-              text: barItem.activeWindowTitle !== "" ? barItem.activeWindowTitle.charAt(0).toUpperCase() : "?"
-              color: "#00a8f8"
-              font.family: "sans-serif"
-              font.pixelSize: 24
-              font.bold: true
-            }
-
-            Image {
-              anchors.centerIn: parent
-              width: 48; height: 48
-              source: barItem.activeAppIcon
-              fillMode: Image.PreserveAspectFit
-              sourceSize.width: 48
-              sourceSize.height: 48
-              visible: true
-              z: 10
-            }
-          }
-        }
-
-        // MPRIS info - left-aligned from center
-        Row {
-          id: mprisInfoRow
-          visible: barItem.mprisPlayer !== null
-          anchors {
-            left: parent.horizontalCenter
-            leftMargin: 20
-            top: parent.top; topMargin: 12
-          }
-          spacing: 16
-
-          Rectangle {
-            width: 56; height: 56
-            color: "transparent"
-            radius: 6
-
-            Image {
-              id: albumArt
-              anchors.centerIn: parent
-              width: 48; height: 48
-              source: barItem.mprisPlayer && barItem.mprisPlayer.trackArtUrl ? barItem.mprisPlayer.trackArtUrl : ""
-              fillMode: Image.PreserveAspectCrop
-              sourceSize.width: 56
-              sourceSize.height: 56
-              onStatusChanged: {
-                if (status === Image.Error || status === Image.Null) {
-                  visible = false
-                }
-              }
-
-              Rectangle {
-                anchors.centerIn: parent
-                width: 24; height: 24
-                color: "transparent"
-                visible: !parent.visible || parent.status !== Image.Ready
-
-                Text {
-                  anchors.centerIn: parent
-                  text: barItem.mprisPlaying ? "▶" : "⏸"
-                  color: "#00a8f8"
-                  font.pixelSize: 20
-                }
-              }
-            }
-
-            // Click album art to toggle play/pause
-            MouseArea {
-              anchors.fill: parent
-              cursorShape: Qt.PointingHandCursor
-              z: 20
-              onClicked: { if (barItem.mprisPlayer) barItem.mprisPlayer.togglePlaying() }
-            }
-          }
-
-          Column {
-            spacing: 4
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(400, 600)
-
-            Text {
-              text: barItem.mprisPlayer ? (barItem.mprisPlayer.trackTitle || "Unknown") : ""
-              color: "#d0e4f8"
-              font.family: "sans-serif"
-              font.pixelSize: 14
-              width: parent.width
-              elide: Text.ElideRight
-            }
-
-            Text {
-              text: barItem.mprisPlayer ? (barItem.mprisPlayer.trackArtist || "") : ""
-              color: "#7a9ec0"
-              font.family: "sans-serif"
-              font.pixelSize: 12
-              width: parent.width
-              elide: Text.ElideRight
-            }
-
-            // Play/pause · prev · next buttons
-            Row {
-              spacing: 16
-
-              Text {
-                text: "⏮"
-                color: "#7a9ec0"
-                font.pixelSize: 16
-                MouseArea {
-                  anchors.fill: parent
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: { if (barItem.mprisPlayer) barItem.mprisPlayer.previous() }
-                }
-              }
-
-              Text {
-                text: barItem.mprisPlaying ? "⏸" : "▶"
-                color: "#00a8f8"
-                font.pixelSize: 16
-                MouseArea {
-                  anchors.fill: parent
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: { if (barItem.mprisPlayer) barItem.mprisPlayer.togglePlaying() }
-                }
-              }
-
-              Text {
-                text: "⏭"
-                color: "#7a9ec0"
-                font.pixelSize: 16
-                MouseArea {
-                  anchors.fill: parent
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: { if (barItem.mprisPlayer) barItem.mprisPlayer.next() }
-                }
-              }
-            }
+            top: parent.top; topMargin: 10
+            left: parent.left; right: parent.right
+            bottom: statsStrip.top; bottomMargin: 10
           }
         }
 
         // ── Bottom stats strip ────────────────────────────────────────────
         Rectangle {
+          id: statsStrip
           anchors { bottom: parent.bottom; bottomMargin: 1; left: parent.left; right: parent.right }
           height: 28
           color: Qt.rgba(0, 0.04, 0.1, 0.6)

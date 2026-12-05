@@ -48,70 +48,9 @@ Item {
   }
   function hoverExit() {
     collapseTimer.restart()
-  }  property string activeWindowTitle: Hyprland.activeToplevel ? Hyprland.activeToplevel.title : ""
-  property string activeAppIcon: ""
-
-  Process {
-    id: iconLookupProcess
-    command: ["/home/skela/.dotfiles/config/quickshell/skela-bar/find-icon.sh"]
-    running: false
-    stdout: SplitParser { onRead: data => iconLookupProcess.iconPath = data }
-    property string iconPath: ""
-
-    onExited: function(exitCode) {
-      if (exitCode === 0 && iconPath) {
-        activeAppIcon = "file://" + iconPath.trim()
-      } else {
-        activeAppIcon = ""
-      }
-      iconPath = ""
-    }
   }
 
-  function updateAppIcon() {
-    if (!Hyprland.activeToplevel) {
-      activeAppIcon = ""
-      return
-    }
-
-    var ipc = Hyprland.activeToplevel.lastIpcObject
-    var cls = ipc && ipc.class ? String(ipc.class) : ""
-
-    if (!cls) {
-      activeAppIcon = ""
-      return
-    }
-
-    // Clear icon and start lookup
-    activeAppIcon = ""
-    iconLookupProcess.command = ["/home/skela/.dotfiles/config/quickshell/skela-bar/find-icon.sh", cls]
-    iconLookupProcess.running = true
-  }
-  
-  // Watch title changes to trigger icon update
-  property string watchTitle: Hyprland.activeToplevel ? String(Hyprland.activeToplevel.title || "") : ""
-  
-  onWatchTitleChanged: {
-    root.updateAppIcon()
-  }
-  
-  Component.onCompleted: {
-    root.updateAppIcon()
-  }
-
-  
-  // Map common window classes to their icon paths
-  function getIconPath(cls) {
-    var iconMap = {
-      "firefox-developer-edition": "/usr/share/icons/hicolor/128x128/apps/firefox-developer-edition.png",
-      "com.mitchellh.ghostty": "/usr/share/icons/hicolor/128x128/apps/com.mitchellh.ghostty.png",
-      "firefox": "/usr/share/icons/hicolor/128x128/apps/firefox.png",
-      "chrome": "/usr/share/icons/hicolor/128x128/apps/google-chrome.png",
-      "code": "/usr/share/icons/hicolor/128x128/apps/code.png",
-      "org.kde.dolphin": "/usr/share/icons/hicolor/128x128/apps/org.kde.dolphin.png"
-    }
-    return iconMap[cls] || iconMap[cls.toLowerCase()] || ""
-  }  // ── Clock ──────────────────────────────────────────────────────────────
+  // ── Clock ──────────────────────────────────────────────────────────────
   property date now: new Date()
   SystemClock {
     precision: SystemClock.Minutes
@@ -377,17 +316,6 @@ Item {
   property alias pavuProc: pavuControlProc
   Process { id: notifToggleProc; command: ["bash", "-c", "sleep 0.1 && swaync-client -t -sw"] }
   Process { id: notifDndProc;    command: ["swaync-client", "-d", "-sw"] }
-
-  // ── MPRIS: first active player ─────────────────────────────────────────
-  readonly property var mprisPlayer: {
-    var players = Mpris.players ? Mpris.players.values : []
-    for (var i = 0; i < players.length; i++) {
-      if (players[i].playbackState !== MprisPlaybackState.Stopped) return players[i]
-    }
-    return players.length > 0 ? players[0] : null
-  }
-  readonly property bool mprisPlaying: mprisPlayer !== null
-    && mprisPlayer.playbackState === MprisPlaybackState.Playing
 
   // ── Workspace helpers ─────────────────────────────────────────────────
   readonly property var wsIcons: ({
