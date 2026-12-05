@@ -14,7 +14,9 @@ Item {
     { name: "Bambu", id: "com.bambulab.BambuStudio", command: ["flatpak", "run", "com.bambulab.BambuStudio"],
       classes: ["bambustudio", "bambu-studio"] },
     { name: "GIMP", id: "gimp", command: ["gimp"], classes: ["gimp"] },
-    { name: "Inkscape", id: "org.inkscape.Inkscape", command: ["inkscape"], classes: ["org.inkscape.inkscape", "inkscape"] }
+    { name: "Inkscape", id: "org.inkscape.Inkscape", command: ["inkscape"], classes: ["org.inkscape.inkscape", "inkscape"] },
+    { name: "Slack", id: "slack", command: ["slack"], classes: ["slack"] },
+    { name: "Discord", id: "discord", command: ["discord"], classes: ["discord"] }
   ]
 
   readonly property var runningClasses: {
