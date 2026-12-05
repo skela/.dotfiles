@@ -257,6 +257,7 @@ local magic_workspace_toggle = "quickshell msg -p "
 
 -- General binds
 hl.bind(main_mod .. " + return", hl.dsp.exec_cmd("ghostty --gtk-single-instance=true"))
+hl.bind(main_mod .. " + SHIFT + return", hl.dsp.exec_cmd("ghostty --gtk-single-instance=true -e tmux a"))
 hl.bind(main_mod .. " + Q", hl.dsp.window.close())
 hl.bind(
 	main_mod .. " + SHIFT + Q",
