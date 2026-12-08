@@ -1,9 +1,18 @@
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
-  "keybinds": {
-    "prompt.paste": [
-      { "key": "ctrl+v", "preventDefault": false },
-      { "key": "ctrl+shift+v", "preventDefault": false }
-    ]
+	"$schema": "https://opencode.ai/v2/cli.json",
+	"keybinds": {
+		"session.sidebar.toggle": "alt+s",
+		"session.list": "alt+l",
+		"prompt.paste": [
+			{ "key": "ctrl+v", "preventDefault": false },
+			{ "key": "ctrl+shift+v", "preventDefault": false }
+		]
+	},
+  "tabs": {
+    "mode": "off",
+    "layout": "vertical"
+  },
+  "session": {
+    "sidebar": "hide"
   }
 }
