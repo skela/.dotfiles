@@ -139,6 +139,7 @@ map_normal("<leader>cs", cmd(":noa w"), { desc = "Save file without formatting",
 map_normal("<leader>gb", cmd(":Gitsigns toggle_current_line_blame"), { desc = "Toggle Blame", remap = true })
 map_normal("<leader>go", open_commit_in_github, { desc = "Open commit in GitHub", remap = true })
 map_normal("<leader>gO", open_repo_in_github, { desc = "Open repo in GitHub", remap = true })
+map_normal("<leader>gr", open_repo_in_github, { desc = "Open [r]epo in GitHub", remap = true })
 
 -- map_normal("<leader>aD", cmd(':lua vim.fn.system("rm -Rf ~/.local/state/nvim/avante")<CR>'), { desc = "Clear Avante", noremap = true, silent = true })
 
